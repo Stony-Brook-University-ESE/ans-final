@@ -1,0 +1,120 @@
+# Docker Compose Configuration for Color-to-Voice Container
+# This file orchestrates multiple containers and their relationships
+
+# Educational Note:
+# docker-compose.yml is like a recipe for running multiple containers together.
+# Even though we only have one container, it simplifies configuration and commands.
+
+version: '3.8'  # Version of docker-compose format (3.8 is stable and feature-rich)
+
+# Services: Define the containers that make up our application
+services:
+  
+  # Main application container
+  color-to-voice:
+    
+    # Build configuration
+    build:
+      context: .              # Build from current directory
+      dockerfile: Dockerfile  # Use our Dockerfile
+    
+    # Container name (easier to identify in docker ps)
+    container_name: color-voice-app
+    
+    # Restart policy (restart if container crashes)
+    restart: unless-stopped
+    
+    # Volume mounts: Share files between host and container
+    volumes:
+      # Mount current directory to /app in container
+      # Why? So we can see generated audio files on the host
+      - .:/app
+      
+      # Optional: Mount a separate output directory
+      # Uncomment if you want outputs in a dedicated folder:
+      # - ./output:/app/output
+    
+    # Port mapping: Make container port accessible from host
+    ports:
+      - "8080:8080"  # host:container port mapping
+    
+    # Environment configuration
+    # TODO: Students need to complete this section!
+    # 
+    # YOUR TASK:
+    # Add the environment file configuration here.
+    # Hint: You need to tell docker-compose to load the .env file
+    # Look up the 'env_file' option in docker-compose documentation
+    #
+    # env_file:
+    #   - ???  # <-- Replace ??? with the correct file path
+    
+    # Additional environment variables (if needed)
+    environment:
+      # Set application to not buffer output (better for logs)
+      - UNBUFFERED=1
+      
+      # Optional: Override the output directory
+      - OUTPUT_DIR=/app
+      
+      # Optional: Set the application name
+      - APP_NAME=color-to-voice-container
+    
+    # Override default command (optional)
+    # Uncomment to override the CMD from Dockerfile:
+    # command: ./main --debug
+    
+    # Dependencies (if we had a database or other services)
+    # depends_on:
+    #   - database
+    
+    # Health check (optional but professional)
+    # Uncomment to enable health monitoring:
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
+
+# Optional: Volumes for persistent data (if needed)
+# volumes:
+#   audio_outputs:
+#     driver: local
+
+# Optional: Custom networks (if we had multiple services)
+# networks:
+#   color-voice-network:
+#     driver: bridge
+
+# Educational Notes:
+#
+# What does this file accomplish?
+# 1. SIMPLIFICATION: Instead of complex docker command, just 'docker-compose up'
+# 2. REPRODUCIBILITY: Same configuration every time
+# 3. ENVIRONMENT MANAGEMENT: Loads .env files automatically  
+# 4. VOLUME MANAGEMENT: Automatically creates and manages data sharing
+# 5. NETWORKING: Sets up communication between containers (if we had multiple)
+#
+# Key Concepts:
+# SERVICES: Individual containers in your application
+# VOLUMES: Persistent data storage and host/container file sharing
+# NETWORKS: Communication channels between containers
+# ENVIRONMENT: Configuration through environment variables
+#
+# Professional Benefits:
+# One command to start entire application stack
+# Consistent environment across team members
+# Easy to add databases, caches, or other services later
+# Self-documenting infrastructure configuration
+#
+# Your Task: Find the TODO section above and complete the env_file configuration!
+# • NETWORKS: Communication channels between containers
+# • ENVIRONMENT: Configuration through environment variables
+#
+# Professional Benefits:
+# ✅ One command to start entire application stack
+# ✅ Consistent environment across team members
+# ✅ Easy to add databases, caches, or other services later
+# ✅ Self-documenting infrastructure configuration
+#
+# Your Task: Find the TODO section above and complete the env_file configuration!

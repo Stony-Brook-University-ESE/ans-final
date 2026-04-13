@@ -1,0 +1,132 @@
+{
+  // Welcome to your .devcontainer configuration!
+  // This file tells GitHub Codespaces exactly what environment to create for your project.
+  // Think of it as a "recipe" for your development environment.
+
+  "name": "SBU 102 Color-to-Voice Container",
+  
+  // Base image: Ubuntu with C/C++ development tools pre-installed
+  // Why Ubuntu? It's the most common Linux distribution for development
+  // Why C/C++? Essential for system programming and understanding low-level operations
+  "image": "mcr.microsoft.com/devcontainers/cpp:1-ubuntu-24.04",
+
+  // Features: Additional tools and runtime environments
+  // These are like "add-ons" that extend the base image capabilities
+  "features": {
+    // Docker-in-Docker: Enables running Docker commands inside the container
+    // Why? We need to build and run Docker containers for our app
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "latest",
+      "dockerDashComposeVersion": "v2"
+    },
+    
+    // Git: Version control system (usually pre-installed, but ensuring latest)
+    // Why? Essential for committing and pushing code changes
+    "ghcr.io/devcontainers/features/git:1": {
+      "version": "latest"
+    }
+  },
+
+  // Customizations: Configure VS Code specifically for this project
+  "customizations": {
+    "vscode": {
+      // Extensions: Tools that make coding easier and more productive
+      "extensions": [
+        // C/C++ support: syntax highlighting, debugging, IntelliSense
+        "ms-vscode.cpptools",
+        "ms-vscode.cpptools-extension-pack",
+        
+        // Docker support: manage containers, view logs, syntax highlighting for Dockerfiles
+        "ms-azuretools.vscode-docker",
+        
+        // Makefile support: syntax highlighting and task integration
+        "ms-vscode.makefile-tools",
+        
+        // YAML support: for docker-compose.yml files
+        "redhat.vscode-yaml",
+        
+        // Environment variables management (.env file support)
+        "mikestead.dotenv",
+        
+        // GitHub Copilot: AI-powered code completion
+        "github.copilot",
+        
+        // GitHub Copilot Chat: AI-powered chat assistant for coding help
+        "github.copilot-chat"
+      ],
+      
+      // Settings: Configure VS Code behavior for better learning experience
+      "settings": {
+        // C/C++ configuration
+        "C_Cpp.default.cStandard": "c17",
+        "C_Cpp.default.cppStandard": "c++17",
+        "C_Cpp.default.compilerPath": "/usr/bin/gcc",
+        
+        // Terminal configuration for easier Docker/Make usage
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "terminal.integrated.profiles.linux": {
+          "bash": {
+            "path": "/bin/bash"
+          }
+        },
+        
+        // File associations for better syntax highlighting
+        "files.associations": {
+          "Dockerfile": "dockerfile",
+          "docker-compose.yml": "yaml",
+          "Makefile": "makefile",
+          ".env": "dotenv",
+          "*.h": "c"
+        },
+        
+        // Format on save to maintain clean code
+        "editor.formatOnSave": true,
+        
+        // Show whitespace to help debug YAML indentation issues
+        "editor.renderWhitespace": "boundary"
+      }
+    }
+  },
+
+  // Port forwarding: Make certain ports accessible from outside the container
+  // Why? If we run a web server or API, we need to access it through the browser
+  "portsAttributes": {
+    "8080": {
+      "label": "Application Port",
+      "description": "Main application port for the Color-to-Voice Container"
+    }
+  },
+
+  // Post-create command: Run after the container is created
+  // This ensures the C development tools are properly configured
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y build-essential curl libcurl4-openssl-dev libjson-c-dev",
+
+  // Container user: Run as the default vscode user (non-root for security)
+  "remoteUser": "vscode",
+
+  // Mount the Docker socket to enable Docker commands inside the container
+  // This is what makes Docker-in-Docker possible
+  "mounts": [
+    "source=/var/run/docker.sock,target=/var/run/docker-host.sock,type=bind"
+  ]
+}
+
+// Educational Notes:
+//
+// Why use a devcontainer?
+// 1. CONSISTENCY: Every student gets exactly the same environment
+// 2. NO SETUP: No need to install GCC, Docker, or extensions locally
+// 3. CLOUD POWER: Runs on GitHub's servers, works on any device
+// 4. PROFESSIONAL: This is how real software teams ensure environment consistency
+//
+// What happens when you open this in Codespaces?
+// 1. GitHub reads this file
+// 2. Spins up a Ubuntu container with C/C++ development tools
+// 3. Installs Docker, Git, and HTTP libraries
+// 4. Configures VS Code with the right extensions
+// 5. Installs build-essential (GCC, Make, etc.)
+// 6. Opens VS Code in your browser, ready to code C!
+//
+// This file is your first example of "Infrastructure as Code" - 
+// defining your development environment in a file that can be version controlled,
+// shared, and reproduced anywhere.
